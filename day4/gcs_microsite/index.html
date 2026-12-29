@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Local-First Browser Image Engineering &amp; Offline Workflow Reference (2026)</title>
+  <meta name="description" content="Static technical reference documenting 2026 browser-local image processing (HTML5 Canvas, libheif-js WASM, OpenCV.js), DevTools upload privacy audit of 6 online mergers, and real 8-asset HEIC/WebP/JPG/PNG compression benchmarks." />
+  <meta property="og:title" content="Local-First Browser Image Engineering Reference (2026)" />
+  <meta property="og:description" content="Reproducible Chrome DevTools privacy audit, WASM pipeline architecture, and real 8-asset format compression CSVs." />
+  <meta property="og:type" content="article" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Local-First Browser Image Engineering & Offline Workflow Reference (2026)",
+    "datePublished": "2026-12-29",
+    "dateModified": "2026-12-29",
+    "author": { "@type": "Organization", "name": "PhotoMerge.app Lab", "url": "https://photomerge.app/" },
+    "publisher": { "@type": "Organization", "name": "PhotoMerge.app", "url": "https://photomerge.app/" },
+    "about": ["HTML5 Canvas", "WebAssembly", "libheif-js", "EXIF privacy", "Image compression benchmarks"]
+  }
+  </script>
+  <style>
+    :root {
+      --paper: #f6f3ec; --surface: #fffefa; --sand: #efeadf; --border: #dfd8c8;
+      --ink: #1b211e; --muted: #56605a;
+      --green: #186e51; --green-deep: #0e4c37; --green-soft: #e2efe9;
+      --amber: #e8890c; --amber-soft: #fbf0dc; --amber-deep: #9c5b06;
+      --red: #b93333; --red-soft: #fbecec;
+      --serif: "Iowan Old Style", Georgia, "Times New Roman", serif;
+      --sans: "Avenir Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.6; overflow-x: clip; }
+    a { color: var(--green-deep); text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1080px; width: 100%; margin: 0 auto; padding: 0 20px; }
+    @media (max-width: 640px) {
+      .nav-inner { gap: 10px; padding: 12px 0; }
+      .nav-links { gap: 12px; font-size: 0.82rem; }
+      .hero { padding: 38px 0 30px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .stat-card { padding: 14px; }
+      .stat-val { font-size: 1.65rem; }
+      .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); }
+      .eyebrow { font-size: 0.7rem; letter-spacing: 0.08em; }
+    }
+    header.site-nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(246, 243, 236, 0.94); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; gap: 16px; flex-wrap: wrap; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; color: var(--ink); font-size: 1.05rem; }
+    .nav-links { display: flex; gap: 18px; font-size: 0.9rem; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); font-weight: 600; }
+    .nav-links a:hover { color: var(--green-deep); }
+    .hero {
+      padding: 58px 0 42px;
+      background:
+        linear-gradient(to right, rgba(207,200,182,0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(207,200,182,0.18) 1px, transparent 1px);
+      background-size: 48px 48px;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow { display: inline-block; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green-deep); background: var(--green-soft); padding: 5px 12px; border-radius: 999px; }
+    h1 { font-family: var(--serif); font-size: clamp(2rem, 4.4vw, 3.35rem); line-height: 1.08; margin: 16px 0 14px; letter-spacing: -0.02em; max-width: 18ch; }
+    .lead { font-size: 1.08rem; color: var(--muted); max-width: 66ch; margin: 0 0 24px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 11px 18px; border-radius: 10px; font-weight: 700; font-size: 0.94rem; }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: var(--green-deep); text-decoration: none; }
+    .btn-ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--green); text-decoration: none; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-top: 34px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+    .stat-val { font-family: var(--serif); font-size: 2.1rem; font-weight: 700; line-height: 1.05; }
+    .stat-lbl { font-size: 0.82rem; color: var(--muted); margin-top: 5px; font-weight: 600; }
+    section { padding: 48px 0; border-bottom: 1px solid var(--border); }
+    h2 { font-family: var(--serif); font-size: clamp(1.5rem, 2.8vw, 2.15rem); margin: 0 0 8px; line-height: 1.15; }
+    .sec-sub { color: var(--muted); max-width: 70ch; margin: 0 0 22px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    figure { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
+    figure img { width: 100%; height: auto; display: block; border-radius: 10px; }
+    figcaption { font-size: 0.84rem; color: var(--muted); margin-top: 10px; padding: 0 4px; }
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .fbtn { border: 1px solid var(--border); background: var(--surface); color: var(--ink); padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+    .fbtn.active { background: var(--green); border-color: var(--green); color: #fff; }
+    .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; font-size: 0.9rem; }
+    th { background: var(--sand); text-align: left; padding: 11px 13px; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border-bottom: 2px solid var(--ink); }
+    td { padding: 11px 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .subcell { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
+    .p-green { background: var(--green-soft); color: var(--green-deep); }
+    .p-red { background: var(--red-soft); color: var(--red); }
+    .pos { color: var(--green-deep); font-weight: 700; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .tool-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .tool-card code { font-family: var(--mono); font-size: 0.8rem; color: var(--green-deep); }
+    footer { padding: 34px 0 48px; color: var(--muted); font-size: 0.86rem; }
+    .foot-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header class="site-nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="https://photomerge.app/">
+        <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="15" height="22" rx="3" fill="#186e51"/><rect x="15" y="5" width="15" height="22" rx="3" fill="#e8890c" fill-opacity=".92"/></svg>
+        PhotoMerge<span style="color:var(--amber);">.app</span> Reference
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#architecture">Architecture</a>
+        <a href="#privacy-audit">Privacy Audit</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#workflows">Offline Guides</a>
+        <a href="#data">CSV Data</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="wrap">
+        <span class="eyebrow">Open Technical Reference · Verified Dec 2026</span>
+        <h1>Local-First Browser Image Engineering</h1>
+        <p class="lead">How HTML5 Canvas, lazy-loaded WebAssembly (<code>libheif-js</code>), and OpenCV.js replace backend upload servers for everyday photo merging, HEIC-to-PDF conversion, panorama stitching, and EXIF/AI metadata cleanup — backed by reproducible Chrome DevTools audits and real 8-asset compression data.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://photomerge.app/free-online-photo-merger-comparison/">Read Full Lab Comparison →</a>
+          <a class="btn btn-ghost" href="https://photomerge.app/heic-to-pdf/">Try HEIC to PDF Offline</a>
+          <a class="btn btn-ghost" href="data/photo_merger_privacy_audit_2026.csv" download>Download Audit CSV</a>
+        </div>
+        <div class="stats">
+          <div class="stat-card"><div class="stat-val" style="color:var(--green);">0 B</div><div class="stat-lbl">Image bytes uploaded by local tools</div></div>
+          <div class="stat-card"><div class="stat-val" style="color:var(--red);">7.76 MB</div><div class="stat-lbl">Uploaded by cloud suites per test merge</div></div>
+          <div class="stat-card"><div class="stat-val" style="color:var(--amber-deep);">-66.1%</div><div class="stat-lbl">Avg WebP q85 savings vs JPG q90</div></div>
+          <div class="stat-card"><div class="stat-val" style="color:var(--ink);">-55.2%</div><div class="stat-lbl">Avg HEIC q85 savings vs JPG q90</div></div>
+        </div>
+      </div>
+    </div>
+
+    <section id="architecture">
+      <div class="wrap">
+        <h2>1. Zero-Upload Browser Architecture</h2>
+        <p class="sec-sub">Traditional online image converters push 30–60 MB of personal photos over HTTP POST to cloud workers. Modern browsers execute decoding, layout compositing, feature matching, and streaming PDF 1.4 generation entirely in client RAM — verifiable with Airplane Mode.</p>
+        <figure>
+          <img src="assets/zero-upload-architecture.webp" width="1200" height="675" alt="Diagram comparing cloud upload photo converters against PhotoMerge local browser WASM architecture" loading="eager" />
+          <figcaption>Figure 1. Client-side pipeline: magic-byte sniffing (<code>ftyp heic/heix/mif1</code>) → lazy <code>libheif-js 1.23.5</code> (1.5 MB) or OpenCV 4.13 WASM (4.2 MB) workers → HTML5 Canvas / streaming PDF 1.4 writer. Open-source layout core: <a href="https://github.com/Lavande/combine-images">Lavande/combine-images</a> (MIT).</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="privacy-audit">
+      <div class="wrap">
+        <h2>2. December 2026 Chrome DevTools Privacy Audit</h2>
+        <p class="sec-sub">Tested in a clean signed-out Chrome profile using two 3.79 MB JPEGs (~7.6 MB total) plus one raw Apple <code>.heic</code> file while logging all outbound requests and testing DevTools Offline mode.</p>
+        <div class="filter-bar" role="tablist" aria-label="Filter audited tools">
+          <button class="fbtn active" data-filter="all" type="button">All 7 Audited Tools</button>
+          <button class="fbtn" data-filter="local" type="button">0 KB Local-Only (4)</button>
+          <button class="fbtn" data-filter="cloud" type="button">Cloud Upload Detected (3)</button>
+        </div>
+        <div class="table-wrap">
+          <table id="audit-table">
+            <thead>
+              <tr><th>Tool</th><th>Network Payload</th><th>Login Wall</th><th>Chrome HEIC</th><th>Offline Mode</th><th>Privacy Score</th></tr>
+            </thead>
+            <tbody><tr data-mode="local"><td><strong>PhotoMerge.app</strong><div class="subcell">Dedicated Local Merger</div></td><td><span class="pill p-green">0 KB Local</span><div class="subcell">Client-Side (HTML5 Canvas + WASM)</div></td><td>No</td><td>Yes (Local libheif WASM)</td><td>Yes</td><td><strong>10/10</strong></td></tr><tr data-mode="local"><td><strong>PineTools (Merge Images)</strong><div class="subcell">Legacy Static Utility</div></td><td><span class="pill p-green">0 KB Local</span><div class="subcell">Client-Side (Local JS Canvas)</div></td><td>No</td><td>No (Renders 0x0)</td><td>Yes</td><td><strong>8/10</strong></td></tr><tr data-mode="local"><td><strong>Photopea</strong><div class="subcell">Browser Layer Editor</div></td><td><span class="pill p-green">0 KB Local</span><div class="subcell">Client-Side (Browser Canvas/WebGL)</div></td><td>No</td><td>Yes</td><td>Partial (PWA)</td><td><strong>9/10</strong></td></tr><tr data-mode="local"><td><strong>PhotoJoiner (v2.0.362)</strong><div class="subcell">Ad-Supported Web Collage</div></td><td><span class="pill p-green">0 KB Local</span><div class="subcell">Hybrid Flutter CanvasKit + Imgur Share API</div></td><td>No</td><td>No</td><td>No</td><td><strong>5/10</strong></td></tr><tr data-mode="cloud"><td><strong>Fotor (Collage Maker)</strong><div class="subcell">Cloud Design Suite</div></td><td><span class="pill p-red">7,762 KB Cloud</span><div class="subcell">Cloud Project Workspace</div></td><td>Yes (At Download)</td><td>No (Collage Maker)</td><td>No</td><td><strong>3/10</strong></td></tr><tr data-mode="cloud"><td><strong>Canva (Photo Collage)</strong><div class="subcell">Cloud Design Suite</div></td><td><span class="pill p-red">7,762 KB Cloud</span><div class="subcell">Cloud Uploads (US Cloud Storage)</div></td><td>Yes (Upfront /signup/)</td><td>Browser-dependent</td><td>No</td><td><strong>3/10</strong></td></tr><tr data-mode="cloud"><td><strong>Adobe Express</strong><div class="subcell">Cloud Design Suite</div></td><td><span class="pill p-red">7,762 KB Cloud</span><div class="subcell">Cloud Document API (POST /service/das/documents/)</div></td><td>Yes (To Save/Print)</td><td>Yes (Cloud editor)</td><td>No</td><td><strong>2/10</strong></td></tr></tbody>
+          </table>
+        </div>
+        <div class="grid2" style="margin-top:22px;">
+          <figure>
+            <img src="assets/devtools-privacy-matrix.webp" width="1200" height="675" alt="Visual comparison matrix of 6 popular free online photo mergers under Chrome DevTools" loading="lazy" />
+            <figcaption>Figure 2. Side-by-side summary matrix from <a href="https://photomerge.app/free-online-photo-merger-comparison/">photomerge.app/free-online-photo-merger-comparison/</a>.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/airplane-mode-test.webp" width="1200" height="675" alt="Four-step Airplane Mode privacy verification test before merging sensitive ID photos" loading="lazy" />
+            <figcaption>Figure 3. Run this 30-second offline test yourself on any web utility before dropping an ID card, passport, or tax slip.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="benchmarks">
+      <div class="wrap">
+        <h2>3. Image Format Compression Benchmarks (8 Assets)</h2>
+        <p class="sec-sub">Combined payload size across eight representative assets (panoramas, product before/after shots, UI screenshots, grids, and HEIC documents) encoded with macOS <code>sips</code> (HEIC q85) and <code>libwebp cwebp</code> (WebP q85).</p>
+        <div class="card" style="margin-bottom:20px;">
+          <div style="font-size:0.8rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--green-deep);margin-bottom:8px;">Inline SVG Summary — Total Combined Kilobytes (8 Assets)</div>
+          <svg viewBox="0 0 710 250" width="100%" role="img" aria-label="Total measured file size in kilobytes across 8 test assets"><text x="0" y="43" font-size="13" font-weight="700" fill="#1b211e">PNG Lossless</text><rect x="115" y="26" width="430" height="24" rx="6" fill="#ece6d8"/><rect x="115" y="26" width="430.0" height="24" rx="6" fill="#8e9993"/><text x="555.0" y="43" font-size="12" font-weight="700" fill="#1b211e">4,197 KB</text><text x="560" y="43" font-size="11.5" fill="#56605a">Baseline lossless</text><text x="0" y="87" font-size="13" font-weight="700" fill="#1b211e">JPG q90</text><rect x="115" y="70" width="430" height="24" rx="6" fill="#ece6d8"/><rect x="115" y="70" width="139.7" height="24" rx="6" fill="#e8890c"/><text x="264.7" y="87" font-size="12" font-weight="700" fill="#1b211e">1,363 KB</text><text x="560" y="87" font-size="11.5" fill="#56605a">100% portal compatible</text><text x="0" y="131" font-size="13" font-weight="700" fill="#1b211e">JPG q80</text><rect x="115" y="114" width="430" height="24" rx="6" fill="#ece6d8"/><rect x="115" y="114" width="115.3" height="24" rx="6" fill="#d2a253"/><text x="240.3" y="131" font-size="12" font-weight="700" fill="#1b211e">1,125 KB</text><text x="560" y="131" font-size="11.5" fill="#56605a">Lighter web JPG</text><text x="0" y="175" font-size="13" font-weight="700" fill="#1b211e">HEIC q85</text><rect x="115" y="158" width="430" height="24" rx="6" fill="#ece6d8"/><rect x="115" y="158" width="67.3" height="24" rx="6" fill="#4d6496"/><text x="192.3" y="175" font-size="12" font-weight="700" fill="#1b211e">657 KB</text><text x="560" y="175" font-size="11.5" fill="#56605a">-55.2% avg vs JPG q90</text><text x="0" y="219" font-size="13" font-weight="700" fill="#1b211e">WebP q85</text><rect x="115" y="202" width="430" height="24" rx="6" fill="#ece6d8"/><rect x="115" y="202" width="53.8" height="24" rx="6" fill="#186e51"/><text x="178.8" y="219" font-size="12" font-weight="700" fill="#1b211e">525 KB</text><text x="560" y="219" font-size="11.5" fill="#56605a">-66.1% avg vs JPG q90</text></svg>
+        </div>
+        <div class="table-wrap" style="margin-bottom:20px;">
+          <table>
+            <thead>
+              <tr><th>Sample Asset</th><th>PNG (KB)</th><th>JPG q90</th><th>JPG q80</th><th>HEIC q85</th><th>WebP q85</th><th>WebP Save</th><th>HEIC Save</th></tr>
+            </thead>
+            <tbody><tr><td><strong>Landscape Panorama</strong><div class="subcell">1600×588 px</div></td><td>1345.6</td><td>353.8</td><td>287.0</td><td>182.6</td><td><strong>144.8</strong></td><td class="pos">-59.1%</td><td class="pos">-48.4%</td></tr><tr><td><strong>Product Before Shot</strong><div class="subcell">900×491 px</div></td><td>807.9</td><td>240.9</td><td>200.2</td><td>134.5</td><td><strong>120.2</strong></td><td class="pos">-50.1%</td><td class="pos">-44.2%</td></tr><tr><td><strong>Product After Shot</strong><div class="subcell">900×491 px</div></td><td>741.3</td><td>212.6</td><td>175.4</td><td>113.5</td><td><strong>99.6</strong></td><td class="pos">-53.2%</td><td class="pos">-46.6%</td></tr><tr><td><strong>UI Batch Workspace</strong><div class="subcell">1140×1264 px</div></td><td>259.1</td><td>230.3</td><td>198.2</td><td>98.9</td><td><strong>78.2</strong></td><td class="pos">-66.0%</td><td class="pos">-57.1%</td></tr><tr><td><strong>Multi-Photo Grid</strong><div class="subcell">1200×675 px</div></td><td>295.3</td><td>91.8</td><td>74.6</td><td>34.6</td><td><strong>21.4</strong></td><td class="pos">-76.7%</td><td class="pos">-62.3%</td></tr><tr><td><strong>Vertical Screenshots</strong><div class="subcell">1200×675 px</div></td><td>143.2</td><td>65.4</td><td>54.4</td><td>20.1</td><td><strong>12.6</strong></td><td class="pos">-80.7%</td><td class="pos">-69.3%</td></tr><tr><td><strong>Horizontal Strip</strong><div class="subcell">1200×675 px</div></td><td>308.7</td><td>85.0</td><td>68.5</td><td>36.1</td><td><strong>21.9</strong></td><td class="pos">-74.2%</td><td class="pos">-57.5%</td></tr><tr><td><strong>HEIC Document Example</strong><div class="subcell">960×540 px</div></td><td>295.7</td><td>83.6</td><td>66.8</td><td>36.7</td><td><strong>26.1</strong></td><td class="pos">-68.8%</td><td class="pos">-56.1%</td></tr></tbody>
+          </table>
+        </div>
+        <figure>
+          <img src="assets/format-timeline.webp" width="1200" height="630" alt="Timeline of digital photo formats from JPEG 1992 to PNG, WebP, HEIC, AVIF, and Local WASM 2026" loading="lazy" />
+          <figcaption>Figure 4. 34 years of web image formats — ending with local WebAssembly decoders that eliminate server upload risks.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="workflows">
+      <div class="wrap">
+        <h2>4. Practical Offline Guides &amp; Companion Utilities</h2>
+        <p class="sec-sub">Direct browser-local utilities aligned with this reference. All run with zero signup and zero watermark on free exports; sensitive documents stay in RAM.</p>
+        <div class="grid2" style="margin-bottom:20px;">
+          <figure>
+            <img src="assets/heic-to-pdf-example.webp" width="960" height="540" alt="iPhone HEIC photos turned into clean printable PDF pages" loading="lazy" />
+            <figcaption>Batch iPhone HEIC → A4 / US Letter PDF with automatic EXIF/GPS stripping (<a href="https://photomerge.app/heic-to-pdf/">/heic-to-pdf/</a>).</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/id-card-privacy.webp" width="960" height="540" alt="Private front and back ID card merger in browser" loading="lazy" />
+            <figcaption>Private single-page ID card front &amp; back merge with zero cloud upload (<a href="https://photomerge.app/combine-id-card-front-and-back/">/combine-id-card-front-and-back/</a>).</figcaption>
+          </figure>
+        </div>
+        <div class="grid3">
+          <div class="tool-card"><div><h3>Photo Merge Editor</h3><p style="font-size:0.88rem;color:var(--muted);margin:6px 0;">Side-by-side, vertical, horizontal, grid &amp; overlay merging up to 1,200 px free.</p></div><a href="https://photomerge.app/"><code>photomerge.app/ →</code></a></div>
+          <div class="tool-card"><div><h3>HEIC to PDF</h3><p style="font-size:0.88rem;color:var(--muted);margin:6px 0;">Offline WASM decoding on Chrome, Edge &amp; Firefox with page reorder.</p></div><a href="https://photomerge.app/heic-to-pdf/"><code>/heic-to-pdf/ →</code></a></div>
+          <div class="tool-card"><div><h3>Free Lab Comparison</h3><p style="font-size:0.88rem;color:var(--muted);margin:6px 0;">Reproducible DevTools logs for 6 popular free photo mergers.</p></div><a href="https://photomerge.app/free-online-photo-merger-comparison/"><code>/free-online-photo-merger-comparison/ →</code></a></div>
+          <div class="tool-card"><div><h3>Remove Photo Metadata</h3><p style="font-size:0.88rem;color:var(--muted);margin:6px 0;">Inspect &amp; strip GPS location, EXIF &amp; camera serial tags losslessly.</p></div><a href="https://photomerge.app/remove-photo-metadata/"><code>/remove-photo-metadata/ →</code></a></div>
+          <div class="tool-card"><div><h3>Remove AI Metadata</h3><p style="font-size:0.88rem;color:var(--muted);margin:6px 0;">Strip ComfyUI workflows, SD prompts &amp; C2PA Content Credentials.</p></div><a href="https://photomerge.app/remove-ai-metadata/"><code>/remove-ai-metadata/ →</code></a></div>
+          <div class="tool-card"><div><h3>HEIC / AVIF to JPG</h3><p style="font-size:0.88rem;color:var(--muted);margin:6px 0;">Batch convert modern mobile photos locally with ZIP download.</p></div><a href="https://photomerge.app/heic-to-jpg/"><code>/heic-to-jpg/ →</code></a></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="data" style="border-bottom:none;">
+      <div class="wrap">
+        <h2>5. Open Data &amp; Neutral Standards References</h2>
+        <div class="grid2">
+          <div class="card">
+            <h3 style="margin-top:0;">Download Raw Benchmark CSVs</h3>
+            <ul style="padding-left:18px;font-size:0.92rem;line-height:1.9;">
+              <li><a href="data/photo_merger_privacy_audit_2026.csv" download>photo_merger_privacy_audit_2026.csv</a> (7 tools, Dec 2026)</li>
+              <li><a href="data/image_format_compression_benchmark_2026.csv" download>image_format_compression_benchmark_2026.csv</a> (8 assets)</li>
+              <li><a href="https://github.com/Lavande/web-image-privacy-benchmark-2026">GitHub Benchmark Repository (with Colab Notebook)</a></li>
+              <li><a href="https://github.com/Lavande/combine-images">Lavande/combine-images Open-Source Layout Core (MIT)</a></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">Authoritative Web &amp; Privacy Standards</h3>
+            <ul style="padding-left:18px;font-size:0.92rem;line-height:1.9;">
+              <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API">MDN Web Docs — HTML5 Canvas API</a></li>
+              <li><a href="https://developer.mozilla.org/en-US/docs/Web/Media/Formats/Image_types">MDN — Image file type and format guide</a></li>
+              <li><a href="https://ssd.eff.org/">EFF Surveillance Self-Defense Guide</a></li>
+              <li><a href="https://spec.c2pa.org/">C2PA Content Credentials Specification</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <span>Published by <a href="https://photomerge.app/">PhotoMerge.app Lab</a> · Updated December 29, 2026</span>
+      <span><a href="https://photomerge.app/privacy/">Privacy Policy</a> · <a href="https://photomerge.app/about/">About</a> · <a href="https://photomerge.app/image-tools/">All 25+ Tools</a></span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll('.fbtn');
+      var rows = document.querySelectorAll('#audit-table tbody tr');
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          buttons.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          var f = btn.getAttribute('data-filter');
+          rows.forEach(function (row) {
+            row.style.display = (f === 'all' || row.getAttribute('data-mode') === f) ? '' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

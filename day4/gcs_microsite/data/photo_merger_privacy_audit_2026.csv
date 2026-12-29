@@ -1,0 +1,8 @@
+tool,category,processing_location,image_bytes_uploaded_kb,requires_login_to_export,free_watermark,chrome_heic_support,works_offline_after_load,live_preview_and_labels,batch_pairs_support,privacy_score_10,best_use_case
+PhotoMerge.app,Dedicated Local Merger,Client-Side (HTML5 Canvas + WASM),0,No,No,Yes (Local libheif WASM),Yes,Yes,Yes (Up to 20 pairs),10,"ID cards, sensitive docs, iPhone HEIC, batch Before/After, mobile browser"
+PineTools (Merge Images),Legacy Static Utility,Client-Side (Local JS Canvas),0,No,No,No (Renders 0x0),Yes,No,No (2 images max),8,Quick desktop join of 2 standard JPG/PNG files with no preview needed
+Photopea,Browser Layer Editor,Client-Side (Browser Canvas/WebGL),0,No,No,Yes,Partial (PWA),Yes (Manual layers),Manual actions,9,"Photoshop-grade PSD retouching, masks, and layered compositing"
+PhotoJoiner (v2.0.362),Ad-Supported Web Collage,Hybrid Flutter CanvasKit + Imgur Share API,0,No,No,No,No,Yes,No,5,Casual non-sensitive desktop collages (privacy policy notes Imgur uploads for saves/shares)
+Fotor (Collage Maker),Cloud Design Suite,Cloud Project Workspace,7762,Yes (At Download),Pro templates only,No (Collage Maker),No,Yes,No,3,Decorative collage templates when account login is acceptable
+Canva (Photo Collage),Cloud Design Suite,Cloud Uploads (US Cloud Storage),7762,Yes (Upfront /signup/),Pro stock only,Browser-dependent,No,Yes,No,3,"Styled social media graphics, team brand kits, and typography"
+Adobe Express,Cloud Design Suite,Cloud Document API (POST /service/das/documents/),7762,Yes (To Save/Print),No (Resize is Pro),Yes (Cloud editor),No,Yes,No,2,Branded marketing flyers and Adobe Creative Cloud workflows

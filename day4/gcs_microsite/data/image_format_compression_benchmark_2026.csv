@@ -1,0 +1,9 @@
+sample_name,width_px,height_px,megapixels,png_lossless_kb,jpg_q90_kb,jpg_q80_kb,webp_q85_kb,heic_q85_kb,webp_vs_jpg90_savings_pct,heic_vs_jpg90_savings_pct
+Landscape Panorama,1600,588,0.94,1345.6,353.8,287.0,144.8,182.6,59.1,48.4
+Product Before Shot,900,491,0.44,807.9,240.9,200.2,120.2,134.5,50.1,44.2
+Product After Shot,900,491,0.44,741.3,212.6,175.4,99.6,113.5,53.2,46.6
+UI Batch Workspace,1140,1264,1.44,259.1,230.3,198.2,78.2,98.9,66.0,57.1
+Multi-Photo Grid,1200,675,0.81,295.3,91.8,74.6,21.4,34.6,76.7,62.3
+Vertical Screenshots,1200,675,0.81,143.2,65.4,54.4,12.6,20.1,80.7,69.3
+Horizontal Strip,1200,675,0.81,308.7,85.0,68.5,21.9,36.1,74.2,57.5
+HEIC Document Example,960,540,0.52,295.7,83.6,66.8,26.1,36.7,68.8,56.1
